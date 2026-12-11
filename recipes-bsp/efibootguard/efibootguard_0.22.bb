@@ -23,6 +23,7 @@ inherit autotools deploy pkgconfig
 COMPATIBLE_HOST = "(x86_64.*|i.86.*|aarch64.*)-linux"
 
 PACKAGES =+ " \
+    ${PN}-bootloader \
     ${PN}-kernel-stub \
     ${PN}-tools \
     ${PN}-tools-secure-boot \
@@ -33,6 +34,11 @@ PACKAGES =+ " \
 EXTRA_OECONF = "--with-gnuefi-sys-dir=${STAGING_DIR_HOST} \
                 --with-gnuefi-include-dir=${STAGING_INCDIR}/efi \
                 --with-gnuefi-lib-dir=${STAGING_LIBDIR}"
+
+SUMMARY:${PN}-bootloader = "EFI bootloader binary packaged for SPDX generation"
+FILES:${PN}-bootloader = " \
+    ${libdir}/efibootguard/efibootguard*.efi \
+"
 
 FILES:${PN}-tools-bash-completion = " \
     ${datadir}/bash-completion \
@@ -114,6 +120,11 @@ do_install:append() {
         mv ${D}/${datadir}/${BPN}/completion/zsh/_bg_setenv ${D}/${datadir}/zsh/site-functions/_bg_setenv
         rm -rf ${D}/${datadir}/${BPN}/completion/zsh
     fi
+}
+
+do_install:append:class-target() {
+    install -d ${D}${libdir}/efibootguard
+    install -m 0644 ${B}/efibootguard*.efi ${D}${libdir}/efibootguard/
 }
 
 do_deploy:class-native () {
